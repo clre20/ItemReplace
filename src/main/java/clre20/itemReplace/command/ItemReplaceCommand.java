@@ -138,7 +138,7 @@ public final class ItemReplaceCommand implements TabExecutor {
         if (player == null) {
             return;
         }
-        String id = idArgument(sender, label, args, "create <名稱>");
+        String id = idArgument(sender, label, args, plugin.messages().plain("general.syntax.create"));
         if (id == null) {
             return;
         }
@@ -159,7 +159,7 @@ public final class ItemReplaceCommand implements TabExecutor {
         if (player == null) {
             return;
         }
-        String id = idArgument(sender, label, args, "edit <名稱>");
+        String id = idArgument(sender, label, args, plugin.messages().plain("general.syntax.edit"));
         if (id == null) {
             return;
         }
@@ -172,7 +172,7 @@ public final class ItemReplaceCommand implements TabExecutor {
     }
 
     private void remove(CommandSender sender, String label, String[] args) {
-        String id = idArgument(sender, label, args, "remove <名稱>");
+        String id = idArgument(sender, label, args, plugin.messages().plain("general.syntax.remove"));
         if (id == null) {
             return;
         }
@@ -185,7 +185,7 @@ public final class ItemReplaceCommand implements TabExecutor {
     }
 
     private void toggle(CommandSender sender, String label, String[] args) {
-        String id = idArgument(sender, label, args, "toggle <名稱>");
+        String id = idArgument(sender, label, args, plugin.messages().plain("general.syntax.toggle"));
         if (id == null) {
             return;
         }

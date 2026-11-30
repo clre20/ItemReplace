@@ -50,9 +50,9 @@ public final class YamlFiles {
             try {
                 Files.move(file.toPath(), broken.toPath(), StandardCopyOption.REPLACE_EXISTING);
                 plugin.saveResource(name, false);
-                plugin.getLogger().warning(name + " 格式錯誤，已備份為 " + broken.getName() + " 並重新產生預設檔。");
+                plugin.getLogger().warning(ConsoleText.t("yaml-broken", "file", name, "backup", broken.getName()));
             } catch (IOException | RuntimeException io) {
-                plugin.getLogger().log(Level.WARNING, name + " 格式錯誤且無法備份，這次先使用預設值。", io);
+                plugin.getLogger().log(Level.WARNING, ConsoleText.t("yaml-backup-failed", "file", name), io);
             }
             return defaults;
         }
@@ -85,7 +85,7 @@ public final class YamlFiles {
             Files.copy(file.toPath(), backup.toPath(), StandardCopyOption.REPLACE_EXISTING);
             defaults.save(file);
         } catch (IOException e) {
-            plugin.getLogger().log(Level.WARNING, name + " 補齊後無法寫回檔案，這次先使用記憶體中的設定。", e);
+            plugin.getLogger().log(Level.WARNING, ConsoleText.t("yaml-save-failed", "file", name), e);
         }
         return defaults;
     }
@@ -98,7 +98,7 @@ public final class YamlFiles {
                 defaults.load(new InputStreamReader(in, StandardCharsets.UTF_8));
             }
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().log(Level.SEVERE, "jar 內的 " + name + " 無法讀取。", e);
+            plugin.getLogger().log(Level.SEVERE, ConsoleText.t("yaml-builtin-unreadable", "file", name), e);
         }
         return defaults;
     }

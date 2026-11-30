@@ -11,6 +11,12 @@ general:
   player-only: "{prefix}<red>這個指令只能由玩家使用。"
   unknown-command: "{prefix}<red>沒有這個指令，輸入 /{label} help 查看說明。"
   usage: "{prefix}<red>用法：/{label} {usage}"
+  # 需要名稱的子指令用法
+  syntax:
+    create: "create <名稱>"
+    edit: "edit <名稱>"
+    remove: "remove <名稱>"
+    toggle: "toggle <名稱>"
   invalid-id: "{prefix}<red>名稱只能用英文小寫、數字、_ 和 -，最多 32 個字。"
   rule-not-found: "{prefix}<red>找不到規則 <white>{id}<red>。"
   rule-exists: "{prefix}<red>規則 <white>{id}<red> 已經存在。"
@@ -174,6 +180,10 @@ console:
   log-line: "替換：規則 {rule}｜{where}｜玩家 {player}｜{world} {x},{y},{z}｜數量 {amount}"
 
 # 替換紀錄檔（純文字，不支援顏色）
+  yaml-broken: "{file} 格式錯誤，已備份為 {backup} 並重新產生預設檔"
+  yaml-backup-failed: "{file} 格式錯誤又無法備份，這次先用預設值"
+  yaml-save-failed: "{file} 補上缺少的項目後無法寫回，這次先用記憶體中的設定"
+  yaml-builtin-unreadable: "無法讀取 jar 裡的 {file}"
 log-file:
   line: "[{time}] 規則={rule} 位置={where} 玩家={player} 世界={world} 座標={x},{y},{z} 數量={amount}"
   no-player: "-"

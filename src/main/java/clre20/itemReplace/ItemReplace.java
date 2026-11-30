@@ -37,6 +37,7 @@ public final class ItemReplace extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        clre20.itemReplace.config.ConsoleText.init(this);
         loadFiles();
 
         engine = new ReplaceEngine(this);
@@ -107,7 +108,9 @@ public final class ItemReplace extends JavaPlugin {
 
     private void loadFiles() {
         settings = new PluginConfig(YamlFiles.load(this, "config.yml"));
-        messages = new Messages(YamlFiles.load(this, "messages.yml"));
+        org.bukkit.configuration.file.YamlConfiguration loadedMessages = YamlFiles.load(this, "messages.yml");
+        clre20.itemReplace.config.ConsoleText.bind(loadedMessages);
+        messages = new Messages(loadedMessages);
     }
 
     private void startTasks() {
