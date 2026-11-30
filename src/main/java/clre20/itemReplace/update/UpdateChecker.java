@@ -1,11 +1,6 @@
 package clre20.itemReplace.update;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -14,9 +9,6 @@ import java.util.regex.Pattern;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 import clre20.itemReplace.ItemReplace;
 import clre20.itemReplace.config.Messages;
@@ -33,9 +25,6 @@ public final class UpdateChecker {
     public static final String REPO = "clre20/ItemReplace";
     public static final String RELEASES_URL = "https://github.com/" + REPO + "/releases";
 
-    private static final String API_URL = "https://api.github.com/repos/" + REPO + "/releases/latest";
-    /** 測試用：-Ditemreplace.update-api=網址 可改查詢位置。 */
-    private static final String API_PROPERTY = "itemreplace.update-api";
 
     private static final long CACHE_OK_MS = 10L * 60L * 1000L;
     private static final long CACHE_FAIL_MS = 2L * 60L * 1000L;
@@ -162,42 +151,16 @@ public final class UpdateChecker {
 
     // ------------------------------------------------------------------ 背景執行緒
 
+    /** 讀 github.com 的轉址取得最新版本（不走 API，不受每小時 60 次限制）；已在背景執行緒。 */
     private Result fetch() {
-        HttpURLConnection connection = null;
         try {
-            String url = System.getProperty(API_PROPERTY, API_URL);
-            connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
-            connection.setConnectTimeout(TIMEOUT_MS);
-            connection.setReadTimeout(TIMEOUT_MS);
-            connection.setInstanceFollowRedirects(true);
-            connection.setRequestProperty("Accept", "application/vnd.github+json");
-            connection.setRequestProperty("User-Agent", "ItemReplace/" + currentVersion);
-
-            int code = connection.getResponseCode();
-            if (code == 404) {
+            String latest = UpdateLookup.latestNow(REPO, "ItemReplace/" + currentVersion);
+            if (latest == null) {
                 return new Result(State.NO_RELEASE, null, null, 0);
             }
-            if (code != 200) {
-                return new Result(State.FAILED, null, "update.reason-http", code);
-            }
-            String body;
-            try (InputStream in = connection.getInputStream()) {
-                body = readLimited(in);
-            }
-            JsonElement root = JsonParser.parseString(body);
-            if (!root.isJsonObject()) {
+            if (!TAG.matcher(latest).matches()) {
                 return new Result(State.FAILED, null, "update.reason-invalid", 0);
             }
-            JsonObject object = root.getAsJsonObject();
-            JsonElement tagElement = object.get("tag_name");
-            if (tagElement == null || !tagElement.isJsonPrimitive()) {
-                return new Result(State.FAILED, null, "update.reason-invalid", 0);
-            }
-            String tag = tagElement.getAsString().trim();
-            if (!TAG.matcher(tag).matches()) {
-                return new Result(State.FAILED, null, "update.reason-invalid", 0);
-            }
-            String latest = stripPrefix(tag);
             int compared = compareVersions(latest, currentVersion);
             State state = compared > 0 ? State.NEWER : compared < 0 ? State.DEV : State.LATEST;
             return new Result(state, latest, null, 0);
@@ -205,26 +168,7 @@ public final class UpdateChecker {
             return new Result(State.FAILED, null, "update.reason-connect", 0);
         } catch (RuntimeException e) {
             return new Result(State.FAILED, null, "update.reason-invalid", 0);
-        } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
         }
-    }
-
-    private static String readLimited(InputStream in) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream(8192);
-        byte[] buffer = new byte[8192];
-        int total = 0;
-        int read;
-        while ((read = in.read(buffer)) != -1) {
-            total += read;
-            if (total > MAX_BODY_BYTES) {
-                throw new IOException("response too large");
-            }
-            out.write(buffer, 0, read);
-        }
-        return out.toString(StandardCharsets.UTF_8);
     }
 
     // ------------------------------------------------------------------ 版本比對

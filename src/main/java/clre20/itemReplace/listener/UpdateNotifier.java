@@ -26,7 +26,10 @@ public final class UpdateNotifier implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
-        if (!plugin.settings().updateNotifyOnJoin || !event.getPlayer().hasPermission("itemreplace.version")) {
+        // 有 HttpHub 時由它統一提醒，避免重複；關閉檢查更新時也不提醒
+        if (!plugin.settings().updateNotifyOnJoin || !plugin.settings().updateCheckOnStartup
+                || !event.getPlayer().hasPermission("itemreplace.version")
+                || plugin.getServer().getPluginManager().isPluginEnabled("HttpHub")) {
             return;
         }
         UUID uuid = event.getPlayer().getUniqueId();
