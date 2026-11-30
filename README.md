@@ -1,9 +1,8 @@
 # ItemReplace
 
-把世界中的指定物品，被動替換成其他物品的 Paper 26.3 (標準穩定版) 插件。支援含 NBT（資料元件）的物品，規則全部在箱子介面裡用左鍵設定。
+把世界中的指定物品，被動替換成其他物品的 Paper 插件。支援含 NBT（資料元件）的物品，規則全部在箱子介面裡用左鍵設定。
 
-- 支援版本：Paper 26.3 (標準穩定版) 26.1 以上（Java 25）；Purpur 等 Paper 26.3 (標準穩定版) 分支可用，Spigot、Folia 不支援
-- 目前版本：1.0.1
+- 支援版本：Paper 26.1 以上（Java 25）；Purpur 等 Paper 分支可用，Spigot、Folia 不支援
 
 
 > **版本檢查提示**：若伺服器有安裝 [HttpHub](https://github.com/clre20/HttpHub)，本插件自動由 HttpHub 集中處理版本檢查與管理員登入通知，避免各插件自開連線與背景執行緒。
@@ -38,7 +37,7 @@
 
 | 指令 | 說明 | 執行者 | 權限節點 | 預設 |
 |---|---|---|---|---|
-| `/itemreplace help` | 顯示說明 | 玩家、後台 | `itemreplace.help` | OP |
+| `/itemreplace help`、`/itemreplace` | 顯示說明 | 玩家、後台 | `itemreplace.help` | OP |
 | `/itemreplace gui` | 開啟規則介面 | 玩家 | `itemreplace.gui` | OP |
 | `/itemreplace list` | 列出所有規則 | 玩家、後台 | `itemreplace.list` | OP |
 | `/itemreplace create <名稱>` | 建立規則並開啟編輯介面 | 玩家 | `itemreplace.create` | OP |
@@ -114,15 +113,13 @@
 
 ---
 
-# ItemReplace (English)
+# ItemReplace
 
+A Paper plugin that passively replaces specific items in the world with other items. Items with NBT (data components) are supported, and every rule is set up in a chest GUI with left clicks.
 
-> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and operator login alerts are handled centrally by HttpHub via virtual threads, preventing redundant background connections.
+- Supported: Paper 26.1+ (Java 25); Paper forks such as Purpur work, Spigot and Folia are not supported
 
-A Paper 26.3 (標準穩定版) plugin that passively replaces specific items in the world with other items. Items with NBT (data components) are supported, and every rule is set up in a chest GUI with left clicks.
-
-- Supported: Paper 26.3 (標準穩定版) 26.1+ (Java 25); Paper 26.3 (標準穩定版) forks such as Purpur work, Spigot and Folia are not supported
-- Current version: 1.0.1
+> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and admin join notices are handled centrally by HttpHub, so each plugin doesn't open its own connections and background threads.
 
 ## Features
 
@@ -154,7 +151,7 @@ A Paper 26.3 (標準穩定版) plugin that passively replaces specific items in 
 
 | Command | Description | Executor | Permission | Default |
 |---|---|---|---|---|
-| `/itemreplace help` | Show help | Player, console | `itemreplace.help` | OP |
+| `/itemreplace help`, `/itemreplace` | Show help | Player, console | `itemreplace.help` | OP |
 | `/itemreplace gui` | Open the rule GUI | Player | `itemreplace.gui` | OP |
 | `/itemreplace list` | List all rules | Player, console | `itemreplace.list` | OP |
 | `/itemreplace create <name>` | Create a rule and open the editor | Player | `itemreplace.create` | OP |
@@ -182,7 +179,7 @@ A Paper 26.3 (標準穩定版) plugin that passively replaces specific items in 
 ```
 3. Left-click the old item in your own inventory to select it, then left-click the target slot on the left
 4. Left-click the new item, adjust the amount with `-10` `-1` `+1` `+10`, then click a slot on the right
-5. Left-click "Save"; the rule takes effect immediately
+5. Left-click "儲存" (Save); the rule takes effect immediately
 
 - Items are only copied, never taken from your inventory
 - Closing without saving discards the changes
@@ -203,9 +200,27 @@ A Paper 26.3 (標準穩定版) plugin that passively replaces specific items in 
 /ir remove old-sword
 ```
 
+## Configuration (config.yml)
+
+| Option | Default | Description |
+|---|---|---|
+| `triggers.player-inventory` | `true` | Check players' inventories |
+| `triggers.container-open` | `true` | Check containers when opened |
+| `triggers.item-spawn` | `true` | Check items when they drop |
+| `triggers.entities-load` | `true` | Check when chunk entities load |
+| `nested.enabled` / `nested.max-depth` | `true` / `3` | Items inside shulker boxes and bundles, and how deep (1–5) |
+| `overflow.mode` / `overflow.max-drops` | `DROP` / `64` | Items that don't fit: `DROP` on the ground or `DISCARD` |
+| `limits.max-rules` | `500` | Max number of rules |
+| `limits.max-item-size-kb` | `256` | Max data size of one item |
+| `log.enabled` / `log.console` | `true` / `false` | Write the replacement log to a file / show it in the console |
+| `log.retention-days` / `log.max-file-size-mb` | `14` / `10` | Days to keep logs / max size per file |
+| `storage.save-interval-seconds` | `10` | How often changed rules are written |
+| `update-checker.check-on-startup` | `true` | Check for updates on startup |
+| `update-checker.notify-on-join` | `true` | Notify on join when a new version is out |
+
 ## Notes
 
 - Passive means an item is replaced only when it is touched: items in unopened chests or unloaded chunks stay as they are until then
-- Items on item frames and armor stands are checked when their chunk loads
+- Items on item frames and armor stands are checked when their chunk loads; for chunks already loaded when the rule was created, wait until the chunk loads again
 - Menus created by other plugins are never touched
-- Rules are stored in `rules.yml` (items as Base64); edit them through the GUI
+- Rules are stored in `rules.yml` (items as Base64); edit them through the GUI, not by hand
